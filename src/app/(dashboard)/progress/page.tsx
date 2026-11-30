@@ -92,12 +92,28 @@ export default function ProgressPage() {
     if (!newWeight || !userId) return
     const supabase = createClient()
     const { data, error } = await supabase.from('body_weight_logs').upsert({ user_id: userId, date: newDate, weight: parseFloat(newWeight) }, { onConflict: 'user_id,date' }).select().single()
-    if (!error && data) {
+    if (error) {
+      // fallback: try insert if upsert fails due to missing unique constraint
+      const { data: inserted, error: insertErr } = await supabase.from('body_weight_logs').insert({ user_id: userId, date: newDate, weight: parseFloat(newWeight) }).select().single()
+      if (!insertErr && inserted) {
+        setBodyLogs(prev => {
+          const filtered = prev.filter(b => b.date !== newDate)
+          return [...filtered, { date: inserted.date, weight: inserted.weight }].sort((a, b) => a.date.localeCompare(b.date))
+        })
+        setNewWeight('')
+        toast.success('Weight saved! ⚖️')
+      } else {
+        toast.error('Failed to save weight')
+      }
+      return
+    }
+    if (data) {
       setBodyLogs(prev => {
         const filtered = prev.filter(b => b.date !== newDate)
         return [...filtered, { date: data.date, weight: data.weight }].sort((a, b) => a.date.localeCompare(b.date))
       })
       setNewWeight('')
+      toast.success('Weight saved! ⚖️')
     }
   }
 

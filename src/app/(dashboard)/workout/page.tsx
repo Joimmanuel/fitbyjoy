@@ -454,7 +454,14 @@ export default function WorkoutPage() {
               {sortedGroupDates.map(date => {
                 const daySessions = groupedByDate[date]
                 const allLogs: any[] = daySessions.flatMap((s: any) => s.exercise_logs || [])
-                const uniqueMGs = [...new Set(allLogs.map((e: any) => e.muscle_group).filter(Boolean))] as MuscleGroup[]
+                // Dedupe: same exercise name → keep heaviest
+                const deduped = Object.values(
+                  allLogs.reduce((acc: Record<string, any>, ex: any) => {
+                    if (!acc[ex.exercise_name] || ex.weight > acc[ex.exercise_name].weight) acc[ex.exercise_name] = ex
+                    return acc
+                  }, {})
+                ) as any[]
+                const uniqueMGs = [...new Set(deduped.map((e: any) => e.muscle_group).filter(Boolean))] as MuscleGroup[]
                 return (
                   <Card key={date} className="border-0 shadow-sm overflow-hidden">
                     <div className="h-1 flex">
@@ -476,13 +483,13 @@ export default function WorkoutPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-400">{allLogs.length} exercises</span>
+                          <span className="text-sm text-gray-400">{deduped.length} exercises</span>
                           <button onClick={() => daySessions.forEach((s: any) => handleDeleteSession(s.id))}>
                             <Trash2 className="w-4 h-4 text-red-300 hover:text-red-500" />
                           </button>
                         </div>
                       </div>
-                      {allLogs.map((ex: any) => {
+                      {deduped.map((ex: any) => {
                         const c = ex.muscle_group ? MUSCLE_GROUP_COLORS[ex.muscle_group as MuscleGroup] : '#6b7280'
                         return (
                           <div key={ex.id} className="flex justify-between text-sm py-1 border-b last:border-0 items-center">
