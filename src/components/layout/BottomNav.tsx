@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Dumbbell, TrendingUp, Utensils, BarChart3, User } from 'lucide-react'
+import { Dumbbell, TrendingUp, BarChart3, User, Trophy } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const navItems = [
   { href: '/workout', icon: Dumbbell, label: 'Workout' },
   { href: '/progress', icon: TrendingUp, label: 'Progress' },
+  { href: '/challenge', icon: Trophy, label: 'Challenge' },
   { href: '/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/profile', icon: User, label: 'Profile' },
 ]
