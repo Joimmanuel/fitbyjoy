@@ -179,10 +179,13 @@ export default function AnalyticsPage() {
       const topFoods = Object.entries(foodCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, count]) => ({ name, count }))
       const weeklyCalories = []
       for (let i = 7; i >= 0; i--) {
-        const wStart = format(startOfWeek(subWeeks(today, i)), 'yyyy-MM-dd')
-        const wEnd = format(startOfWeek(subWeeks(today, i - 1)), 'yyyy-MM-dd')
-        const wCal = allNutrition.filter((n: any) => n.date >= wStart && n.date < wEnd).reduce((a: number, n: any) => a + n.calories, 0)
-        weeklyCalories.push({ week: `W${8 - i}`, calories: Math.round(wCal) })
+        const wStart = startOfWeek(subWeeks(today, i))
+        const wEnd = startOfWeek(subWeeks(today, i - 1))
+        const wStartStr = format(wStart, 'yyyy-MM-dd')
+        const wEndStr = format(wEnd, 'yyyy-MM-dd')
+        const wCal = allNutrition.filter((n: any) => n.date >= wStartStr && n.date < wEndStr).reduce((a: number, n: any) => a + n.calories, 0)
+        const label = `${format(wStart, 'dd/MM')}–${format(subDays(wEnd, 1), 'dd/MM')}`
+        weeklyCalories.push({ week: label, calories: Math.round(wCal) })
       }
 
       setData({
@@ -434,7 +437,7 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={data.weeklyCalories}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                    <XAxis dataKey="week" tick={{ fontSize: 10 }} />
+                    <XAxis dataKey="week" tick={{ fontSize: 9 }} interval={0} />
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} kcal`, 'Calories']} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                     <Bar dataKey="calories" fill="#f97316" radius={[4, 4, 0, 0]} name="Calories" />

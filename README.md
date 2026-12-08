@@ -25,7 +25,7 @@ Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian
 | Fitur | Deskripsi |
 |-------|-----------|
 | 🏠 Dashboard | Ringkasan harian, streak, weekly goal, top progress, motivational quote |
-| 💪 Workout Log | Catat latihan per muscle group (Chest, Back, Shoulder, Leg, Biceps, Triceps) |
+| 💪 Workout Log | Catat latihan per muscle group + input manual exercise di luar group |
 | 🔍 Last Progress di Input | Auto-fill weight/sets/reps dari sesi terakhir saat tambah exercise |
 | 🗓️ Workout Combinations | Rekomendasi kombinasi latihan (Push/Pull/Leg/Upper/Arms) berdasarkan otot yang belum dilatih |
 | ✏️ Edit & Delete History | Edit atau hapus exercise/sesi dari history (exercise sama dihitung 1) |

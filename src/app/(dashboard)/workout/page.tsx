@@ -49,6 +49,7 @@ export default function WorkoutPage() {
   const [quickEx, setQuickEx] = useState<{ name: string; weight: string; unit: WeightUnit; sets: string; reps: string } | null>(null)
   const [lastLogs, setLastLogs] = useState<Record<string, { weight: number; unit: WeightUnit; sets: number; reps: number; date: string }>>({})
   const [name, setName] = useState('Athlete')
+  const [otherExName, setOtherExName] = useState('')
 
   useEffect(() => {
     if (!userId) return
@@ -95,16 +96,17 @@ export default function WorkoutPage() {
   }
 
   function addToSession() {
-    if (!quickEx || !selectedMG || !quickEx.weight) return
+    if (!quickEx || !quickEx.weight) return
     setExercises(prev => [...prev, {
       exercise_name: quickEx.name,
-      muscle_group: selectedMG,
+      muscle_group: (selectedMG === 'Other' as any ? '' : selectedMG) as MuscleGroup | '',
       weight: quickEx.weight,
       unit: quickEx.unit,
       sets: quickEx.sets,
       reps: quickEx.reps,
     }])
     setQuickEx(null)
+    setOtherExName('')
     toast.success(`${quickEx.name} added!`)
   }
 
@@ -288,6 +290,37 @@ export default function WorkoutPage() {
                   )
                 })}
               </div>
+              {/* Other / Custom */}
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Other</p>
+              <Card className="border-0 shadow-sm">
+                <CardContent className="p-4">
+                  <p className="text-xs text-gray-500 mb-2">Input nama alat/gerakan yang tidak ada di atas</p>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="e.g. Hip Thrust, Face Pull..."
+                      value={otherExName}
+                      onChange={e => setOtherExName(e.target.value)}
+                      className="flex-1"
+                    />
+                    <Button
+                      size="sm"
+                      disabled={!otherExName.trim()}
+                      onClick={() => {
+                        const last = lastLogs[otherExName.trim()]
+                        setSelectedMG('Other' as any)
+                        setQuickEx({
+                          name: otherExName.trim(),
+                          weight: last ? String(last.weight) : '',
+                          unit: last ? last.unit : 'KG',
+                          sets: last ? String(last.sets) : '3',
+                          reps: last ? String(last.reps) : '12',
+                        })
+                      }}>
+                      + Add
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 
