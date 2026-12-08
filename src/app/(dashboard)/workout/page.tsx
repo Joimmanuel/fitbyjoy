@@ -295,30 +295,45 @@ export default function WorkoutPage() {
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-4">
                   <p className="text-xs text-gray-500 mb-2">Input nama alat/gerakan yang tidak ada di atas</p>
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="e.g. Hip Thrust, Face Pull..."
-                      value={otherExName}
-                      onChange={e => setOtherExName(e.target.value)}
-                      className="flex-1"
-                    />
-                    <Button
-                      size="sm"
-                      disabled={!otherExName.trim()}
-                      onClick={() => {
-                        const last = lastLogs[otherExName.trim()]
-                        setSelectedMG('Other' as any)
-                        setQuickEx({
-                          name: otherExName.trim(),
-                          weight: last ? String(last.weight) : '',
-                          unit: last ? last.unit : 'KG',
-                          sets: last ? String(last.sets) : '3',
-                          reps: last ? String(last.reps) : '12',
-                        })
-                      }}>
-                      + Add
-                    </Button>
-                  </div>
+                  {(() => {
+                    const allExNames = MUSCLE_GROUPS.flatMap(mg => EXERCISE_DETAILS[mg].map(e => e.name.toLowerCase()))
+                    const trimmed = otherExName.trim().toLowerCase()
+                    const isDuplicate = trimmed.length > 0 && allExNames.some(n => n === trimmed)
+                    const foundIn = isDuplicate ? MUSCLE_GROUPS.find(mg => EXERCISE_DETAILS[mg].some(e => e.name.toLowerCase() === trimmed)) : null
+                    return (
+                      <>
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="e.g. Hip Thrust, Face Pull..."
+                            value={otherExName}
+                            onChange={e => setOtherExName(e.target.value)}
+                            className={`flex-1 ${isDuplicate ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
+                          />
+                          <Button
+                            size="sm"
+                            disabled={!otherExName.trim() || isDuplicate}
+                            onClick={() => {
+                              const last = lastLogs[otherExName.trim()]
+                              setSelectedMG('Other' as any)
+                              setQuickEx({
+                                name: otherExName.trim(),
+                                weight: last ? String(last.weight) : '',
+                                unit: last ? last.unit : 'KG',
+                                sets: last ? String(last.sets) : '3',
+                                reps: last ? String(last.reps) : '12',
+                              })
+                            }}>
+                            + Add
+                          </Button>
+                        </div>
+                        {isDuplicate && (
+                          <p className="text-xs text-red-500 mt-1.5">
+                            "{otherExName.trim()}" sudah ada di group <span className="font-semibold">{foundIn}</span>. Pilih dari muscle group di atas.
+                          </p>
+                        )}
+                      </>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             </div>
