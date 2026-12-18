@@ -8,7 +8,7 @@ import { MUSCLE_GROUP_COLORS } from '@/lib/constants'
 import { MuscleGroup } from '@/types'
 import { format, startOfMonth, endOfMonth, startOfWeek, subWeeks, subDays, subMonths } from 'date-fns'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
-import { TrendingUp, TrendingDown, Minus, AlertTriangle, Trophy, Zap, Flame } from 'lucide-react'
+import { TrendingUp, TrendingDown, Minus, AlertTriangle, Trophy, Zap, Target } from 'lucide-react'
 
 type PREntry = { name: string; weight: number; unit: string; date: string }
 
@@ -23,18 +23,13 @@ export default function AnalyticsPage() {
     totalVolume: 0,
     weeklyData: [] as { week: string; count: number; volume: number }[],
     muscleDistribution: [] as { muscle: string; count: number }[],
-    // new
     topPRs: [] as PREntry[],
-    volumeGrowth: 0, // % vs last month
+    volumeGrowth: 0,
     avgRestDays: 0,
     neglectedMuscles: [] as string[],
     muscleBalance: null as { push: number; pull: number; legs: number } | null,
-    avgDailyCalories: 0,
-    daysOverTarget: 0,
-    daysUnderTarget: 0,
-    topFoods: [] as { name: string; count: number }[],
-    nutritionTarget: 2000,
-    weeklyCalories: [] as { week: string; calories: number }[],
+    bestWeek: null as { week: string; volume: number; count: number } | null,
+    consistencyScore: 0,
   })
 
   useEffect(() => {
@@ -43,11 +38,9 @@ export default function AnalyticsPage() {
     const today = new Date()
 
     async function load() {
-      const [sessionsRes, logsRes, nutritionRes, profileRes] = await Promise.all([
+      const [sessionsRes, logsRes] = await Promise.all([
         supabase.from('workout_sessions').select('id, date').eq('user_id', userId).order('date'),
         supabase.from('exercise_logs').select('exercise_name, muscle_group, weight, unit, sets, reps, created_at').eq('user_id', userId),
-        supabase.from('nutrition_logs').select('date, food_name, calories').eq('user_id', userId).order('date'),
-        supabase.from('profiles').select('target_calories').eq('id', userId).single(),
       ])
 
       const allSessions = sessionsRes.data || []
@@ -165,34 +158,19 @@ export default function AnalyticsPage() {
       const legs = legMuscles.reduce((a, m) => a + (muscleCount[m] || 0), 0)
       const muscleBalance = (push + pull + legs) > 0 ? { push, pull, legs } : null
 
-      // NUTRITION
-      const nutritionTarget = profileRes.data?.target_calories || 2000
-      const allNutrition = nutritionRes.data || []
-      const calByDate: Record<string, number> = {}
-      allNutrition.forEach((n: any) => { calByDate[n.date] = (calByDate[n.date] || 0) + n.calories })
-      const calValues = Object.values(calByDate)
-      const avgDailyCalories = calValues.length > 0 ? Math.round(calValues.reduce((a, b) => a + b, 0) / calValues.length) : 0
-      const daysOverTarget = calValues.filter(c => c > nutritionTarget).length
-      const daysUnderTarget = calValues.filter(c => c < nutritionTarget * 0.8).length
-      const foodCount: Record<string, number> = {}
-      allNutrition.forEach((n: any) => { foodCount[n.food_name] = (foodCount[n.food_name] || 0) + 1 })
-      const topFoods = Object.entries(foodCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, count]) => ({ name, count }))
-      const weeklyCalories = []
-      for (let i = 7; i >= 0; i--) {
-        const wStart = startOfWeek(subWeeks(today, i))
-        const wEnd = startOfWeek(subWeeks(today, i - 1))
-        const wStartStr = format(wStart, 'yyyy-MM-dd')
-        const wEndStr = format(wEnd, 'yyyy-MM-dd')
-        const wCal = allNutrition.filter((n: any) => n.date >= wStartStr && n.date < wEndStr).reduce((a: number, n: any) => a + n.calories, 0)
-        const label = `${format(wStart, 'dd/MM')}–${format(subDays(wEnd, 1), 'dd/MM')}`
-        weeklyCalories.push({ week: label, calories: Math.round(wCal) })
-      }
+      // Best week (highest volume)
+      const bestWeekEntry = [...weeklyData].sort((a, b) => b.volume - a.volume)[0]
+      const bestWeek = bestWeekEntry?.volume > 0 ? bestWeekEntry : null
+
+      // Consistency score: % of last 8 weeks with at least 1 session
+      const activeWeeks = weeklyData.filter(w => w.count > 0).length
+      const consistencyScore = Math.round((activeWeeks / 8) * 100)
 
       setData({
         totalWorkoutsMonth: monthSessions.length, mostTrainedMuscle, strongestExercise,
         avgWorkoutsPerWeek, streak: currentStreak, totalVolume, weeklyData, muscleDistribution,
         topPRs, volumeGrowth, avgRestDays, neglectedMuscles, muscleBalance,
-        avgDailyCalories, daysOverTarget, daysUnderTarget, topFoods, nutritionTarget, weeklyCalories,
+        bestWeek, consistencyScore,
       })
     }
     load()
@@ -399,55 +377,44 @@ export default function AnalyticsPage() {
         </Card>
       )}
 
-      {/* Nutrition Analytics */}
-      {data.avgDailyCalories > 0 && (
-        <>
-          <div className="flex items-center gap-2 mb-3 mt-2">
-            <Flame className="w-4 h-4 text-orange-500" />
-            <p className="text-sm font-semibold text-gray-700">Nutrition Insights</p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-bold text-orange-500">{data.avgDailyCalories}</p>
-                <p className="text-xs text-gray-500">Avg kcal/day</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-bold text-red-500">{data.daysOverTarget}</p>
-                <p className="text-xs text-gray-500">Days over</p>
-              </CardContent>
-            </Card>
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-bold text-blue-500">{data.daysUnderTarget}</p>
-                <p className="text-xs text-gray-500">Days under</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {data.weeklyCalories.length > 0 && (
-            <Card className="border-0 shadow-sm mb-4">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <CardTitle className="text-sm font-semibold text-gray-700">Weekly Calories</CardTitle>
-              </CardHeader>
-              <CardContent className="px-2 pb-4">
-                <ResponsiveContainer width="100%" height={180}>
-                  <BarChart data={data.weeklyCalories}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                    <XAxis dataKey="week" tick={{ fontSize: 9 }} interval={0} />
-                    <YAxis tick={{ fontSize: 10 }} />
-                    <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} kcal`, 'Calories']} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-                    <Bar dataKey="calories" fill="#f97316" radius={[4, 4, 0, 0]} name="Calories" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          )}
-        </>
+      {/* Best Week */}
+      {data.bestWeek && (
+        <Card className="border-0 shadow-sm mb-4">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
+              <Trophy className="w-5 h-5 text-yellow-500" />
+            </div>
+            <div>
+              <p className="text-xs text-gray-500">Best Week ({data.bestWeek.week})</p>
+              <p className="font-bold text-sm text-gray-900">
+                {data.bestWeek.volume.toLocaleString()} kg volume
+                <span className="text-gray-400 font-normal ml-1">· {data.bestWeek.count} sessions</span>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       )}
+
+      {/* Consistency Score */}
+      <Card className="border-0 shadow-sm mb-4">
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
+            <Target className="w-5 h-5 text-teal-500" />
+          </div>
+          <div className="flex-1">
+            <div className="flex justify-between items-center mb-1">
+              <p className="text-xs text-gray-500">Consistency (last 8 weeks)</p>
+              <p className="text-sm font-bold text-teal-600">{data.consistencyScore}%</p>
+            </div>
+            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-full rounded-full bg-teal-400 transition-all" style={{ width: `${data.consistencyScore}%` }} />
+            </div>
+            <p className="text-xs text-gray-400 mt-1">
+              {data.consistencyScore >= 80 ? '🔥 Excellent consistency!' : data.consistencyScore >= 50 ? '👍 Good — keep the habit going' : '💡 Try to train more consistently'}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
