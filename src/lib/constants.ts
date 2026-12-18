@@ -43,7 +43,7 @@ export const EXERCISE_RECOMMENDATIONS: Record<MuscleGroup, string[]> = {
   Chest: ['Chest Press Machine','Dumbbell Incline Bench Press','Machine Incline Bench Press','Pec Deck','Cable Fly','Smith Machine Bench Press','Assisted Dip'],
   Back: ['Lat Pulldown','Seated Row','T Bar Row','Pull Up Assistance Machine','Cable Row'],
   Shoulder: ['Shoulder Press Machine','Dumbbell Seated Shoulder Press','Lateral Raise Machine','Cable Rope Face Pull','Rear Delt Fly Peck','Cable Front Raise','Shrug'],
-  Triceps: ['Seated Tricep Extension','Cable Pushdown','Rope Pushdown','Overhead Extension','Dumbbell Overhead Tricep Extension'],
+  Triceps: ['Seated Tricep Extension','Cable Pushdown','Rope Pushdown','Overhead Extension','Dumbbell Overhead Tricep Extension','Assisted Dip Machine'],
   Biceps: ['Preacher Curl Machine','EZ Bar Bicep Curl','Dumbbell Seated Bicep Curl','Cable Bicep Curl','Hammer Curl','EZ Curl Bar','Camber Curl','Dumbbell Wrist Curl'],
   Leg: ['Leg Press','Leg Extension','Leg Curl','Calf Raise Machine','Hack Squat'],
 }
@@ -81,6 +81,7 @@ export const EXERCISE_DETAILS: Record<MuscleGroup, ExerciseInfo[]> = {
     { name: 'Rope Pushdown', img: '/exercises/rope-pushdown.jpg', sets: 3, reps: 15 },
     { name: 'Overhead Extension', img: '/exercises/overhead-extension.jpg', sets: 3, reps: 12 },
     { name: 'Dumbbell Overhead Tricep Extension', img: '/exercises/dumbbell-overhead-tricep-extension.jpg', sets: 3, reps: 12 },
+    { name: 'Assisted Dip Machine', img: '/exercises/assisted-dip.jpg', sets: 3, reps: 12 },
   ],
   Biceps: [
     { name: 'Preacher Curl Machine', img: '/exercises/preacher-curl.jpg', sets: 3, reps: 12 },
