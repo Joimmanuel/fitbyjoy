@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, Dumbbell, Pencil, Check, ChevronLeft, Zap } from 'lucide-react'
-import { MUSCLE_GROUPS, EXERCISE_DETAILS, MUSCLE_GROUP_COLORS, MOTIVATIONAL_QUOTES } from '@/lib/constants'
+import { MUSCLE_GROUPS, EXERCISE_DETAILS, MUSCLE_GROUP_COLORS } from '@/lib/constants'
 import { MuscleGroup, WeightUnit } from '@/types'
 import { createClient } from '@/lib/supabase/client'
 import { useUser } from '@/components/layout/UserProvider'
@@ -242,7 +242,23 @@ export default function WorkoutPage() {
 
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
-  const quote = MOTIVATIONAL_QUOTES[new Date().getDate() % MOTIVATIONAL_QUOTES.length]
+
+  // Today's session summary
+  const todayStr = format(new Date(), 'yyyy-MM-dd')
+  const todaySessions = sessions.filter(s => s.date === todayStr)
+  const todayLogs = todaySessions.flatMap((s: any) => s.exercise_logs || [])
+  const todayVolume = Math.round(todayLogs.reduce((a: number, l: any) => a + l.weight * l.sets * l.reps, 0))
+  const todayMGs = [...new Set(todayLogs.map((l: any) => l.muscle_group).filter(Boolean))] as MuscleGroup[]
+
+  // Last session (excluding today)
+  const lastSession = sessions.find(s => s.date < todayStr)
+  const lastSessionLogs = lastSession?.exercise_logs || []
+  const lastSessionMGs = [...new Set(lastSessionLogs.map((l: any) => l.muscle_group).filter(Boolean))] as MuscleGroup[]
+
+  // Days since last workout
+  const daysSinceLast = lastSession
+    ? Math.round((new Date(todayStr).getTime() - new Date(lastSession.date + 'T00:00:00').getTime()) / 86400000)
+    : null
 
   return (
     <div className="px-4 pt-6">
@@ -252,12 +268,57 @@ export default function WorkoutPage() {
         <p className="text-sm text-gray-400">{format(new Date(), 'EEEE, dd MMMM yyyy')}</p>
       </div>
 
-      <Card className="border-0 shadow-sm bg-gradient-to-r from-gray-900 to-gray-700 text-white mb-4">
-        <CardContent className="p-4">
-          <p className="text-xs opacity-60 mb-1">💬 Quote of the day</p>
-          <p className="text-sm font-medium leading-relaxed">&ldquo;{quote.text}&rdquo;</p>
-        </CardContent>
-      </Card>
+      {/* Today's status */}
+      {todayLogs.length > 0 ? (
+        <Card className="border-0 shadow-sm mb-4" style={{ background: 'linear-gradient(135deg, #00BFA510, #00BFA520)', border: '1.5px solid #00BFA540' }}>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold text-gray-500">✅ Today&apos;s Session</p>
+              <span className="text-xs text-gray-400">{todayLogs.length} exercises</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div>
+                <p className="text-xl font-bold text-gray-900">{todayVolume.toLocaleString()} <span className="text-sm font-normal text-gray-500">kg volume</span></p>
+                <div className="flex gap-1 mt-1 flex-wrap">
+                  {todayMGs.map(mg => (
+                    <span key={mg} className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ backgroundColor: `${MUSCLE_GROUP_COLORS[mg]}20`, color: MUSCLE_GROUP_COLORS[mg] }}>{mg}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="border-0 shadow-sm mb-4 bg-gray-50">
+          <CardContent className="p-4">
+            <p className="text-xs text-gray-400 mb-1">No workout logged today</p>
+            {daysSinceLast !== null && (
+              <p className="text-sm font-semibold text-gray-700">
+                {daysSinceLast === 1 ? '💪 You trained yesterday — keep it up!' :
+                 daysSinceLast === 2 ? '⚡ 2 days rest — time to hit it!' :
+                 daysSinceLast >= 3 ? `🔥 ${daysSinceLast} days since last session — let&apos;s go!` : ''}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Last session info */}
+      {lastSession && (
+        <Card className="border-0 shadow-sm mb-4">
+          <CardContent className="p-3 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-gray-400">Last session · {format(new Date(lastSession.date + 'T00:00:00'), 'dd MMM yyyy')}</p>
+              <div className="flex gap-1 mt-1 flex-wrap">
+                {lastSessionMGs.map(mg => (
+                  <span key={mg} className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ backgroundColor: `${MUSCLE_GROUP_COLORS[mg]}20`, color: MUSCLE_GROUP_COLORS[mg] }}>{mg}</span>
+                ))}
+              </div>
+            </div>
+            <span className="text-xs text-gray-400">{lastSessionLogs.length} ex</span>
+          </CardContent>
+        </Card>
+      )}
       <Tabs defaultValue="log">
         <TabsList className="w-full mb-4">
           <TabsTrigger value="log" className="flex-1">Log</TabsTrigger>
@@ -532,11 +593,12 @@ export default function WorkoutPage() {
                           </button>
                         </div>
                       </div>
-                      {allLogs.map((ex: any) => {
+                      {allLogs.map((ex: any, exIdx: number) => {
                         const c = ex.muscle_group ? MUSCLE_GROUP_COLORS[ex.muscle_group as MuscleGroup] : '#6b7280'
                         return (
                           <div key={ex.id} className="flex justify-between text-sm py-1 border-b last:border-0 items-center">
                             <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                              <span className="text-xs text-gray-400 font-medium w-4 shrink-0">{exIdx + 1}.</span>
                               {ex.muscle_group && <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c }} />}
                               <span className="text-gray-700 truncate">{ex.exercise_name}</span>
                             </div>

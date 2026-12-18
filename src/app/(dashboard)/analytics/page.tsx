@@ -61,9 +61,14 @@ export default function AnalyticsPage() {
       const mostTrainedMuscle = Object.entries(muscleCount).sort((a, b) => b[1] - a[1])[0]?.[0] || ''
       const muscleDistribution = Object.entries(muscleCount).map(([muscle, count]) => ({ muscle, count })).sort((a, b) => b.count - a.count)
 
-      // Strongest exercise
+      // Counterweight exercises: lower weight = stronger
+      const COUNTERWEIGHT_EXERCISES = ['Assisted Dip', 'Assisted Dip Machine', 'Pull Up Assistance Machine']
+      const isCounterweight = (name: string) => COUNTERWEIGHT_EXERCISES.includes(name)
+
+      // Strongest exercise (heaviest, excluding counterweight)
       const exWeights: Record<string, { weight: number; unit: string }> = {}
       allLogs.forEach((l: any) => {
+        if (isCounterweight(l.exercise_name)) return
         if (!exWeights[l.exercise_name] || l.weight > exWeights[l.exercise_name].weight)
           exWeights[l.exercise_name] = { weight: l.weight, unit: l.unit }
       })
@@ -71,9 +76,11 @@ export default function AnalyticsPage() {
       const strongestExercise = strongest ? { name: strongest[0], ...strongest[1] } : null
 
       // Total volume
-      const totalVolume = Math.round(allLogs.reduce((a: number, l: any) => a + (l.weight * l.sets * l.reps), 0))
+      const totalVolume = Math.round(allLogs
+        .filter((l: any) => !isCounterweight(l.exercise_name))
+        .reduce((a: number, l: any) => a + (l.weight * l.sets * l.reps), 0))
 
-      // Weekly data
+      // Weekly data (volume excludes counterweight)
       const weeklyData = []
       for (let i = 7; i >= 0; i--) {
         const wStart = format(startOfWeek(subWeeks(today, i)), 'yyyy-MM-dd')
@@ -81,7 +88,7 @@ export default function AnalyticsPage() {
         const weekSessions = allSessions.filter((s: any) => s.date >= wStart && s.date < wEnd)
         const weekLogs = allLogs.filter((l: any) => {
           const logDate = l.created_at?.split('T')[0]
-          return logDate >= wStart && logDate < wEnd
+          return logDate >= wStart && logDate < wEnd && !isCounterweight(l.exercise_name)
         })
         const volume = Math.round(weekLogs.reduce((a: number, l: any) => a + (l.weight * l.sets * l.reps), 0))
         weeklyData.push({ week: `W${8 - i}`, count: weekSessions.length, volume })
@@ -105,22 +112,30 @@ export default function AnalyticsPage() {
 
       // --- NEW INSIGHTS ---
 
-      // Top 3 PRs: highest weight per exercise with date
+      // Top 3 PRs: highest weight per exercise (lowest for counterweight)
       const exPR: Record<string, PREntry> = {}
       allLogs.forEach((l: any) => {
-        if (!exPR[l.exercise_name] || l.weight > exPR[l.exercise_name].weight)
+        const cw = isCounterweight(l.exercise_name)
+        if (!exPR[l.exercise_name]) {
           exPR[l.exercise_name] = { name: l.exercise_name, weight: l.weight, unit: l.unit, date: l.created_at?.split('T')[0] || '' }
+        } else {
+          const better = cw ? l.weight < exPR[l.exercise_name].weight : l.weight > exPR[l.exercise_name].weight
+          if (better) exPR[l.exercise_name] = { name: l.exercise_name, weight: l.weight, unit: l.unit, date: l.created_at?.split('T')[0] || '' }
+        }
       })
-      const topPRs = Object.values(exPR).sort((a, b) => b.weight - a.weight).slice(0, 3)
+      // Sort: regular by highest weight, counterweight shown separately at end
+      const regularPRs = Object.values(exPR).filter(e => !isCounterweight(e.name)).sort((a, b) => b.weight - a.weight).slice(0, 3)
+      const cwPRs = Object.values(exPR).filter(e => isCounterweight(e.name)).sort((a, b) => a.weight - b.weight).slice(0, 1)
+      const topPRs = [...regularPRs, ...cwPRs].slice(0, 4)
 
       // Volume growth: this month vs last month
       const thisMonthLogs = allLogs.filter((l: any) => {
         const d = l.created_at?.split('T')[0] || ''
-        return d >= monthStart && d <= monthEnd
+        return d >= monthStart && d <= monthEnd && !isCounterweight(l.exercise_name)
       })
       const lastMonthLogs = allLogs.filter((l: any) => {
         const d = l.created_at?.split('T')[0] || ''
-        return d >= prevMonthStart && d <= prevMonthEnd
+        return d >= prevMonthStart && d <= prevMonthEnd && !isCounterweight(l.exercise_name)
       })
       const thisVol = thisMonthLogs.reduce((a: number, l: any) => a + (l.weight * l.sets * l.reps), 0)
       const lastVol = lastMonthLogs.reduce((a: number, l: any) => a + (l.weight * l.sets * l.reps), 0)
@@ -268,9 +283,14 @@ export default function AnalyticsPage() {
                     {pr.date && <p className="text-xs text-gray-400">{format(new Date(pr.date + 'T00:00:00'), 'dd MMM yyyy')}</p>}
                   </div>
                 </div>
-                <span className="text-sm font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
-                  {pr.weight} {pr.unit}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {['Assisted Dip', 'Assisted Dip Machine', 'Pull Up Assistance Machine'].includes(pr.name) && (
+                    <span className="text-xs text-gray-400">lowest</span>
+                  )}
+                  <span className="text-sm font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
+                    {pr.weight} {pr.unit}
+                  </span>
+                </div>
               </div>
             ))}
           </CardContent>
