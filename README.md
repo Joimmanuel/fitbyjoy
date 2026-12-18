@@ -25,15 +25,14 @@ Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian
 | Fitur | Deskripsi |
 |-------|-----------|
 | 🏠 Dashboard | Ringkasan harian, streak, weekly goal, top progress, motivational quote |
-| 💪 Workout Log | Catat latihan per muscle group + input manual exercise di luar group |
+| 💪 Workout Log | Catat latihan per muscle group + input manual exercise di luar group (dengan validasi duplikat) |
 | 🔍 Last Progress di Input | Auto-fill weight/sets/reps dari sesi terakhir saat tambah exercise |
 | 🗓️ Workout Combinations | Rekomendasi kombinasi latihan (Push/Pull/Leg/Upper/Arms) berdasarkan otot yang belum dilatih |
 | ✏️ Edit & Delete History | Edit atau hapus exercise/sesi dari history (exercise sama dihitung 1) |
-| 🏆 Challenge | Tantangan berbasis data latihan — streak, volume, PR per muscle group |
+| 🏆 Challenge | Tantangan berbasis data latihan — streak, volume, sesi, dan PR per muscle group |
 | 📈 Exercise Progress | Grafik perkembangan beban per exercise |
-| 🍽️ Nutrition Tracker | Log makanan + estimasi kalori otomatis + history kalori per hari |
-| 📊 Analytics | Volume tracker, streak, distribusi muscle group per exercise |
-| ⚖️ Body Weight Tracker | Monitor berat badan harian |
+| 📊 Analytics | Volume tracker, streak, PR, push/pull/legs balance, distribusi muscle group |
+| ⚖️ Body Weight Tracker | Monitor berat badan harian di menu Progress |
 | 👤 Profile | Atur nama, target kalori, weekly goal |
 | 🔄 Sync | Data sinkron di semua device via Supabase |
 
@@ -228,11 +227,37 @@ Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian
 └─────────────────────────────┘
 ```
 
+### 🏆 Challenge
+```
+┌─────────────────────────────┐
+│  Challenges                 │
+│  Push your limits.          │
+│                             │
+│  ┌─────────────────────┐    │
+│  │ Completed  3/14     │    │
+│  │ 🔥⚡🎯  3 in progress│    │
+│  └─────────────────────┘    │
+│                             │
+│  ⚡ In Progress             │
+│  🔥 3-Day Warrior           │
+│  ████████░░  2/3 days       │
+│  ⚡ Volume Beast            │
+│  ████░░░░░░  22,400/50,000  │
+│                             │
+│  ✅ Completed               │
+│  🎯 Getting Started  Done ✓ │
+│  💪 Volume Starter   Done ✓ │
+│                             │
+│  🔒 Locked                  │
+│  🌟 Unstoppable  (locked)   │
+└─────────────────────────────┘
+```
+
 ### 📱 Bottom Navigation
 ```
 ┌─────────────────────────────┐
-│  🏠    💪    📈    🍽️  📊  👤 │
-│ Home Workout Progress Nutr Ana Prof│
+│  💪    📈    🏆    📊    👤  │
+│Workout Prog Chall Ana  Prof │
 └─────────────────────────────┘
 ```
 
@@ -306,6 +331,17 @@ Buka [http://localhost:3000](http://localhost:3000)
 5. Tap **+ More Muscles** untuk tambah muscle group lain
 6. Tap **Save**
 
+### Input Exercise di Luar Muscle Group
+1. Di tab **Log**, scroll ke bawah ke section **Other**
+2. Ketik nama alat/gerakan
+3. Kalau nama sudah ada di muscle group lain → muncul warning merah, tombol disabled
+4. Kalau nama baru → tap **+ Add** → dialog auto-fill last progress
+
+### Cek Challenge
+1. Tap menu **Challenge** (🏆)
+2. Lihat challenge yang sedang berjalan, selesai, dan terkunci
+3. PR challenge otomatis generate dari history latihan kamu (+10% dari PR saat ini)
+
 ### Cek Rekomendasi Kombinasi
 1. Tap tab **Recommend** di halaman Workout
 2. Kombinasi teratas = otot yang paling lama tidak dilatih
@@ -317,12 +353,9 @@ Buka [http://localhost:3000](http://localhost:3000)
 3. Lihat current weight, last weight, dan selisihnya
 4. Filter grafik: 1M / 3M / 6M / 1Y / All
 
-### Log Makanan
-1. Tap menu **Nutrition** (🍽️)
-2. Ketik nama makanan → kalori otomatis terisi
-3. Atur quantity → tap **Add Food**
-4. Total kalori harian terupdate otomatis
-5. Tap tab **History** untuk lihat total kalori per hari
+### Log Makanan (tersembunyi)
+- Menu Nutrition sementara disembunyikan dari nav
+- Bisa diakses langsung via `/nutrition`
 
 ### Monitor Analytics
 1. Tap menu **Analytics** (📊)
@@ -351,6 +384,7 @@ src/
 │   │   └── register/       → Halaman register
 │   └── (dashboard)/
 │       ├── dashboard/      → Home dashboard
+│       ├── challenge/       → Challenge & badges
 │       ├── workout/        → Log workout
 │       ├── progress/       → Progress charts
 │       ├── nutrition/      → Calorie tracker

@@ -40,10 +40,10 @@ export const MUSCLE_GROUPS: MuscleGroup[] = [
 export type ExerciseInfo = { name: string; img: string; sets: number; reps: number }
 
 export const EXERCISE_RECOMMENDATIONS: Record<MuscleGroup, string[]> = {
-  Chest: ['Chest Press Machine','Dumbbell Incline Bench Press','Machine Incline Bench Press','Pec Deck','Cable Fly','Smith Machine Bench Press'],
+  Chest: ['Chest Press Machine','Dumbbell Incline Bench Press','Machine Incline Bench Press','Pec Deck','Cable Fly','Smith Machine Bench Press','Assisted Dip'],
   Back: ['Lat Pulldown','Seated Row','T Bar Row','Pull Up Assistance Machine','Cable Row'],
   Shoulder: ['Shoulder Press Machine','Dumbbell Seated Shoulder Press','Lateral Raise Machine','Cable Rope Face Pull','Rear Delt Fly Peck','Cable Front Raise','Shrug'],
-  Triceps: ['Seated Tricep Extension','Cable Pushdown','Rope Pushdown','Assisted Dip Machine','Overhead Extension','Dumbbell Overhead Tricep Extension'],
+  Triceps: ['Seated Tricep Extension','Cable Pushdown','Rope Pushdown','Overhead Extension','Dumbbell Overhead Tricep Extension'],
   Biceps: ['Preacher Curl Machine','EZ Bar Bicep Curl','Dumbbell Seated Bicep Curl','Cable Bicep Curl','Hammer Curl','EZ Curl Bar','Camber Curl','Dumbbell Wrist Curl'],
   Leg: ['Leg Press','Leg Extension','Leg Curl','Calf Raise Machine','Hack Squat'],
 }
@@ -56,6 +56,7 @@ export const EXERCISE_DETAILS: Record<MuscleGroup, ExerciseInfo[]> = {
     { name: 'Pec Deck', img: '/exercises/pec-deck.jpg', sets: 3, reps: 15 },
     { name: 'Cable Fly', img: '/exercises/cable-fly.jpg', sets: 3, reps: 15 },
     { name: 'Smith Machine Bench Press', img: '/exercises/smith-bench-press.jpg', sets: 4, reps: 10 },
+    { name: 'Assisted Dip', img: '/exercises/assisted-dip.jpg', sets: 3, reps: 12 },
   ],
   Back: [
     { name: 'Lat Pulldown', img: '/exercises/lat-pulldown.jpg', sets: 4, reps: 12 },
@@ -78,7 +79,6 @@ export const EXERCISE_DETAILS: Record<MuscleGroup, ExerciseInfo[]> = {
     { name: 'Seated Tricep Extension', img: '/exercises/tricep-extension.jpg', sets: 3, reps: 15 },
     { name: 'Cable Pushdown', img: '/exercises/cable-pushdown.jpg', sets: 3, reps: 15 },
     { name: 'Rope Pushdown', img: '/exercises/rope-pushdown.jpg', sets: 3, reps: 15 },
-    { name: 'Assisted Dip Machine', img: '/exercises/assisted-dip.jpg', sets: 3, reps: 12 },
     { name: 'Overhead Extension', img: '/exercises/overhead-extension.jpg', sets: 3, reps: 12 },
     { name: 'Dumbbell Overhead Tricep Extension', img: '/exercises/dumbbell-overhead-tricep-extension.jpg', sets: 3, reps: 12 },
   ],
