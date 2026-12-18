@@ -2,7 +2,7 @@
 
 Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian, dan memantau perkembangan latihan. Dibangun dengan Next.js 16, Supabase, dan Tailwind CSS. Mobile-first, bisa diakses dari HP maupun laptop.
 
-🔗 **Live:** [fitbyjoy-git-main-joy-215e.vercel.app](https://fitbyjoy-git-main-joy-215e.vercel.app)
+🔗 **Live:** [fitbyjoy.vercel.app](https://fitbyjoy.vercel.app)
 
 ---
 
@@ -24,16 +24,17 @@ Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| 🏠 Dashboard | Ringkasan harian, streak, weekly goal, top progress, motivational quote |
+| 🏠 Dashboard | Today's session summary, last session info, motivasi berdasarkan hari istirahat |
 | 💪 Workout Log | Catat latihan per muscle group + input manual exercise di luar group (dengan validasi duplikat) |
 | 🔍 Last Progress di Input | Auto-fill weight/sets/reps dari sesi terakhir saat tambah exercise |
 | 🗓️ Workout Combinations | Rekomendasi kombinasi latihan (Push/Pull/Leg/Upper/Arms) berdasarkan otot yang belum dilatih |
-| ✏️ Edit & Delete History | Edit atau hapus exercise/sesi dari history (exercise sama dihitung 1) |
+| ✏️ Edit & Delete History | Edit atau hapus exercise/sesi dari history, dengan bullet numbering |
 | 🏆 Challenge | Tantangan berbasis data latihan — streak, volume, sesi, dan PR per muscle group |
 | 📈 Exercise Progress | Grafik perkembangan beban per exercise |
-| 📊 Analytics | Volume tracker, streak, PR, push/pull/legs balance, distribusi muscle group |
+| 📊 Analytics | Volume tracker, streak, PR, push/pull/legs balance, best week, consistency score. DIP counterweight-aware |
 | ⚖️ Body Weight Tracker | Monitor berat badan harian di menu Progress |
 | 👤 Profile | Atur nama, target kalori, weekly goal |
+| 🔑 Reset Password | Forgot password via email, set password baru di /reset-password |
 | 🔄 Sync | Data sinkron di semua device via Supabase |
 
 ---
@@ -289,6 +290,9 @@ UPDATE exercise_logs SET exercise_name = 'Dumbbell Incline Bench Press' WHERE ex
 ```
 4. Buka **Authentication → Providers → Email** → matikan **Confirm email**
 5. Aktifkan **Anonymous Sign-ins** (opsional)
+6. Buka **Authentication → URL Configuration**:
+   - Set **Site URL** = `https://fitbyjoy.vercel.app`
+   - Tambahkan `https://fitbyjoy.vercel.app/reset-password` ke **Redirect URLs**
 
 ### 3. Environment Variables
 Buat file `.env.local`:
@@ -380,8 +384,10 @@ Buka [http://localhost:3000](http://localhost:3000)
 src/
 ├── app/
 │   ├── (auth)/
-│   │   ├── login/          → Halaman login
-│   │   └── register/       → Halaman register
+│   │   ├── login/             → Halaman login
+│   │   ├── register/          → Halaman register
+│   │   ├── forgot-password/   → Request reset password via email
+│   │   └── reset-password/    → Set password baru dari link email
 │   └── (dashboard)/
 │       ├── dashboard/      → Home dashboard
 │       ├── challenge/       → Challenge & badges
