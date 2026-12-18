@@ -59,7 +59,10 @@ export default function LoginPage() {
                     onChange={e => setForm(p => ({ ...p, email: e.target.value }))} required />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Password</Label>
+                  <div className="flex items-center justify-between">
+                    <Label>Password</Label>
+                    <Link href="/forgot-password" className="text-xs text-primary hover:underline">Lupa password?</Link>
+                  </div>
                   <Input type="password" placeholder="••••••••" value={form.password}
                     onChange={e => setForm(p => ({ ...p, password: e.target.value }))} required />
                 </div>
