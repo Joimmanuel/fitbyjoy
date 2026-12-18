@@ -31,7 +31,7 @@ Aplikasi web fitness personal untuk mencatat progres gym, tracking kalori harian
 | ✏️ Edit & Delete History | Edit atau hapus exercise/sesi dari history, dengan bullet numbering |
 | 🏆 Challenge | Tantangan berbasis data latihan — streak, volume, sesi, dan PR per muscle group |
 | 📈 Exercise Progress | Grafik perkembangan beban per exercise |
-| 📊 Analytics | Volume tracker, streak, PR, push/pull/legs balance, best week, consistency score. DIP counterweight-aware |
+| 📊 Analytics | Volume tracker, streak, PR, push/pull/legs balance, best week, consistency score, weekly sessions chart dengan date label. DIP counterweight-aware |
 | ⚖️ Body Weight Tracker | Monitor berat badan harian di menu Progress |
 | 👤 Profile | Atur nama, target kalori, weekly goal |
 | 🔑 Reset Password | Forgot password via email, set password baru di /reset-password |
