@@ -23,7 +23,7 @@ export default function AnalyticsPage() {
     streak: 0,
     totalVolume: 0,
     volumeGrowth: 0,
-    weeklyData: [] as { week: string; count: number; volume: number }[],
+    weeklyData: [] as { week: string; label: string; count: number; volume: number }[],
     muscleDistribution: [] as { muscle: string; count: number }[],
     topPRs: [] as PREntry[],
     neglectedMuscles: [] as string[],
@@ -82,7 +82,8 @@ export default function AnalyticsPage() {
           return d >= wStart && d < wEnd && !isCW(l.exercise_name)
         })
         const volume = Math.round(wLogs.reduce((a: number, l: any) => a + l.weight * l.sets * l.reps, 0))
-        weeklyData.push({ week: `W${8 - i}`, count: wSessions.length, volume })
+        const label = format(new Date(wStart + 'T00:00:00'), 'dd MMM')
+        weeklyData.push({ week: `W${8 - i}`, label, count: wSessions.length, volume })
       }
 
       // This week vs last week volume
@@ -358,10 +359,10 @@ export default function AnalyticsPage() {
             <CardTitle className="text-sm font-semibold text-gray-700">Weekly Sessions (last 8 weeks)</CardTitle>
           </CardHeader>
           <CardContent className="px-2 pb-4">
-            <ResponsiveContainer width="100%" height={160}>
+            <ResponsiveContainer width="100%" height={170}>
               <BarChart data={data.weeklyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="week" tick={{ fontSize: 10 }} />
+                <XAxis dataKey="label" tick={{ fontSize: 9 }} interval={0} angle={-30} textAnchor="end" height={45} />
                 <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                 <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
                 <Bar dataKey="count" fill="#00BFA5" radius={[4, 4, 0, 0]} name="Sessions" />
@@ -398,23 +399,7 @@ export default function AnalyticsPage() {
         </Card>
       )}
 
-      {/* Best week */}
-      {data.bestWeek && (
-        <Card className="border-0 shadow-sm mb-4">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
-              <Trophy className="w-5 h-5 text-yellow-500" />
-            </div>
-            <div>
-              <p className="text-xs text-gray-500">Best Week ({data.bestWeek.week})</p>
-              <p className="font-bold text-sm text-gray-900">
-                {data.bestWeek.volume.toLocaleString()} kg
-                <span className="text-gray-400 font-normal ml-1">· {data.bestWeek.count} sessions</span>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+
     </div>
   )
 }
